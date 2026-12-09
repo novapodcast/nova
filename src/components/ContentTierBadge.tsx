@@ -14,7 +14,7 @@ export default function ContentTierBadge({ contentTierRank, userTierRank = 0, la
 
   const base = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap';
   const palette = contentTierRank === 0
-    ? 'bg-white/5 text-muted ring-1 ring-white/10'
+    ? 'bg-primary text-black shadow-[0_0_14px_rgba(34,197,94,0.4)]'
     : locked
       ? 'bg-orange-500/10 text-orange-400 ring-1 ring-orange-500/20'
       : 'bg-primary/10 text-primary ring-1 ring-primary/20';

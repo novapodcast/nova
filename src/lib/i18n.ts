@@ -213,7 +213,7 @@ export const translations = {
       loadingStream: 'Birategura…',
       nowPlaying: 'Birimo gukina',
       coverComingSoon: 'Ifoto iri ku nzira',
-      updated: 'Byavuguruwe',
+      updated: 'Byaravuguruwe',
       plays: 'Abumva',
       episodesCount: 'ibice',
     },

@@ -619,23 +619,28 @@ export default function AdminPodcastsPage() {
           const formatTimeAgo = (dateStr: string | null) => {
             if (!dateStr) return null;
             const date = new Date(dateStr);
-            const now = new Date();
-            const diffMs = now.getTime() - date.getTime();
-            const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-            
-            if (diffDays === 0) return language === 'rw' ? 'Uyu munsi' : 'Today';
-            if (diffDays === 1) return language === 'rw' ? 'Ejo' : 'Yesterday';
-            if (diffDays < 7) return language === 'rw' ? `Hashize iminsi ${diffDays}` : `${diffDays} days ago`;
+            if (Number.isNaN(date.getTime())) return null;
+            const diffMs = Math.max(0, Date.now() - date.getTime());
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            const diffDays = Math.floor(diffMs / 86400000);
+            const isRw = language === 'rw';
+
+            if (diffMins < 1) return isRw ? 'nonaha' : 'just now';
+            if (diffHours < 1) return isRw ? `hashize ${diffMins === 1 ? 'umunota' : 'iminota'} ${diffMins}` : `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
+            if (diffDays < 1) return isRw ? `hashize ${diffHours === 1 ? 'isaha' : 'amasaha'} ${diffHours}` : `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
+            if (diffDays === 1) return isRw ? 'hashize umunsi 1' : 'Yesterday';
+            if (diffDays < 7) return isRw ? `hashize iminsi ${diffDays}` : `${diffDays} days ago`;
             if (diffDays < 30) {
               const weeks = Math.floor(diffDays / 7);
-              return language === 'rw' ? `Hashize icyumweru ${weeks}` : `${weeks} week${weeks > 1 ? 's' : ''} ago`;
+              return isRw ? `hashize ${weeks === 1 ? 'icyumweru' : 'ibyumweru'} ${weeks}` : `${weeks} week${weeks > 1 ? 's' : ''} ago`;
             }
             if (diffDays < 365) {
               const months = Math.floor(diffDays / 30);
-              return language === 'rw' ? `Hashize ukwezi ${months}` : `${months} month${months > 1 ? 's' : ''} ago`;
+              return isRw ? `hashize ${months === 1 ? 'ukwezi' : 'amezi'} ${months}` : `${months} month${months > 1 ? 's' : ''} ago`;
             }
             const years = Math.floor(diffDays / 365);
-            return language === 'rw' ? `Hashize umwaka ${years}` : `${years} year${years > 1 ? 's' : ''} ago`;
+            return isRw ? `hashize ${years === 1 ? 'umwaka' : 'imyaka'} ${years}` : `${years} year${years > 1 ? 's' : ''} ago`;
           };
 
           return (
@@ -677,7 +682,7 @@ export default function AdminPodcastsPage() {
                       <div className="text-sm font-semibold text-white">
                         {formatTimeAgo(p.updated_at) || 'Recently'}
                       </div>
-                      <div className="text-xs text-muted">{language === 'rw' ? 'Byavuguruwe' : 'Last updated'}</div>
+                      <div className="text-xs text-muted">{language === 'rw' ? 'Byaravuguruwe' : 'Last updated'}</div>
                     </div>
                   </div>
 

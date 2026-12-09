@@ -136,3 +136,234 @@ input[type="range"]::-moz-range-track {
 .zoom-75 {
   zoom: 0.75;
 }
+
+/* ============================================================
+   WhatsApp floating CTA — premium pill (reference: whatsApp-ference)
+   Deep-black pill, neon-green border/glow, WhatsApp glyph, EQ detail.
+   ============================================================ */
+.wa-pill {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  padding: 0.55rem 0.95rem 0.55rem 0.65rem;
+  border-radius: 999px;
+  background:
+    radial-gradient(130% 170% at 0% 0%, rgba(0, 255, 136, 0.13), transparent 55%),
+    linear-gradient(180deg, #0b100c 0%, #000000 100%);
+  border: 1px solid rgba(0, 255, 136, 0.5);
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.55),
+    0 0 20px rgba(0, 255, 136, 0.22),
+    inset 0 0 14px rgba(0, 255, 136, 0.07);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Raised variant — clears the cookie-consent banner (bottom-24) */
+.wa-pill--raised { bottom: 6rem; }
+
+/* Illuminated gradient edge (top sheen) */
+.wa-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    100deg,
+    rgba(0, 255, 136, 0) 0%,
+    rgba(0, 255, 136, 0.85) 32%,
+    rgba(0, 255, 136, 0.12) 58%,
+    rgba(0, 255, 136, 0) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask-composite: exclude;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* Gentle continuous glow breathing */
+@keyframes wa-glow {
+  0%, 100% {
+    box-shadow:
+      0 12px 32px rgba(0, 0, 0, 0.55),
+      0 0 18px rgba(0, 255, 136, 0.20),
+      inset 0 0 14px rgba(0, 255, 136, 0.06);
+  }
+  50% {
+    box-shadow:
+      0 12px 32px rgba(0, 0, 0, 0.55),
+      0 0 36px rgba(0, 255, 136, 0.45),
+      inset 0 0 20px rgba(0, 255, 136, 0.11);
+  }
+}
+
+.wa-pill:hover {
+  transform: translateY(-2px) scale(1.03);
+  border-color: rgba(0, 255, 136, 0.85);
+}
+
+.wa-pill:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wa-pill { animation: wa-glow 3.6s ease-in-out infinite; }
+  .wa-pill:hover { animation-play-state: paused; }
+}
+
+/* ---- icon ---- */
+.wa-icon {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 32% 28%, rgba(37, 211, 102, 0.28), rgba(0, 0, 0, 0.45) 72%);
+  border: 1px solid rgba(0, 255, 136, 0.4);
+  box-shadow: inset 0 0 10px rgba(0, 255, 136, 0.12);
+}
+
+.wa-icon svg { display: block; }
+
+.wa-icon-halo {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 255, 136, 0.55);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes wa-halo {
+  0%   { transform: scale(0.75); opacity: 0; }
+  25%  { opacity: 0.55; }
+  100% { transform: scale(1.55); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wa-icon-halo { animation: wa-halo 3.6s ease-out infinite; }
+}
+
+/* ---- divider ---- */
+.wa-divider {
+  flex: none;
+  width: 1px;
+  height: 30px;
+  margin: 0 10px;
+  background: linear-gradient(180deg, transparent, rgba(0, 255, 136, 0.65) 50%, transparent);
+}
+
+/* ---- label + audio-wave detail ---- */
+.wa-text {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.wa-label {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  line-height: 1.15;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.wa-label b {
+  color: #00ff88;
+  font-weight: 800;
+  text-shadow: 0 0 12px rgba(0, 255, 136, 0.45);
+}
+
+.wa-eq {
+  position: absolute;
+  left: -4px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 20px;
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.wa-eq i {
+  width: 2px;
+  border-radius: 1px;
+  background: #00ff88;
+  height: 100%;
+  transform-origin: bottom;
+  animation: wa-eq 1.5s ease-in-out infinite;
+}
+.wa-eq i:nth-child(1) { height: 45%; animation-delay: 0s; }
+.wa-eq i:nth-child(2) { height: 80%; animation-delay: 0.18s; }
+.wa-eq i:nth-child(3) { height: 100%; animation-delay: 0.36s; }
+.wa-eq i:nth-child(4) { height: 65%; animation-delay: 0.54s; }
+.wa-eq i:nth-child(5) { height: 50%; animation-delay: 0.72s; }
+
+@keyframes wa-eq {
+  0%, 100% { transform: scaleY(0.35); }
+  50%      { transform: scaleY(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wa-eq i { animation: none; transform: scaleY(0.6); }
+}
+
+/* ---- arrow ---- */
+.wa-arrow {
+  flex: none;
+  margin-left: 8px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #00ff88;
+  background: rgba(0, 255, 136, 0.12);
+  border: 1px solid rgba(0, 255, 136, 0.7);
+  box-shadow: 0 0 12px rgba(0, 255, 136, 0.3), inset 0 0 8px rgba(0, 255, 136, 0.15);
+  transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.wa-pill:hover .wa-arrow {
+  background: #00ff88;
+  color: #000000;
+  box-shadow: 0 0 20px rgba(0, 255, 136, 0.65);
+}
+
+/* ---- responsive ---- */
+@media (max-width: 640px) {
+  .wa-pill {
+    right: 1rem;
+    bottom: 1rem;
+    padding: 0.5rem 0.8rem 0.5rem 0.6rem;
+  }
+  .wa-pill--raised { bottom: 6rem; }
+  .wa-icon { width: 34px; height: 34px; }
+  .wa-icon svg { width: 19px; height: 19px; }
+  .wa-divider { height: 26px; margin: 0 8px; }
+  .wa-label { font-size: 12px; }
+  .wa-eq { display: none; }
+  .wa-arrow { width: 28px; height: 28px; margin-left: 6px; }
+}
+
+@media (max-width: 400px) {
+  .wa-label { font-size: 11px; letter-spacing: 0; }
+}

@@ -2,4 +2,20 @@
 User-agent: *
 Allow: /
 
+# Private, authenticated and operational areas — not for indexing
+Disallow: /admin
+Disallow: /api
+Disallow: /auth
+Disallow: /account-settings
+Disallow: /billing
+Disallow: /checkout
+Disallow: /dashboard
+Disallow: /favorites
+Disallow: /library
+Disallow: /notifications
+Disallow: /onboarding
+Disallow: /payment-callback
+Disallow: /pesapal-callback
+Disallow: /profile
+
 Sitemap: https://nova.co.rw/sitemap.xml

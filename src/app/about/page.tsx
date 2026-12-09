@@ -1,183 +1,184 @@
 "use client";
+import Link from 'next/link';
 import { useLanguage } from '../../contexts/LanguageContext';
-import { t } from '../../lib/i18n';
+import { NOVA_CATEGORIES } from '@/lib/categories';
+
+// Inline icon set (stroke style) — replaces the previous colored-square
+// placeholders with real glyphs matching the client's reference layout.
+const iconProps = {
+  width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none',
+  stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const,
+  strokeLinejoin: 'round' as const,
+};
+const icons = {
+  sun: ( // IJURU — Heaven
+    <svg {...iconProps}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+  ),
+  home: ( // URUGO — Home
+    <svg {...iconProps}><path d="M3 10.5 12 3l9 7.5" /><path d="M5 9.5V21h14V9.5" /><path d="M9 21v-6h6v6" /></svg>
+  ),
+  bulb: ( // KWIMENYA — Self-Knowledge
+    <svg {...iconProps}><path d="M9 18h6M10 21h4" /><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z" /></svg>
+  ),
+  users: ( // UBUMANA — Community
+    <svg {...iconProps}><circle cx="9" cy="8" r="3.2" /><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5" /><circle cx="17" cy="9" r="2.4" /><path d="M16.5 14.7c2.4.2 3.6 1.6 4 4.3" /></svg>
+  ),
+  child: ( // KURERA — Parenting
+    <svg {...iconProps}><circle cx="9" cy="7.5" r="3" /><path d="M4 20c.5-3.2 2.5-5 5-5 .6 0 1.2.1 1.8.3" /><circle cx="16.5" cy="12.5" r="2.2" /><path d="M13.5 20c.4-2.6 1.5-3.7 3-3.7s2.6 1.1 3 3.7" /></svg>
+  ),
+  heart: ( // URUKUNDO — Love
+    <svg {...iconProps}><path d="M12 20.5s-8-4.8-8-10a4.5 4.5 0 0 1 8-2.8 4.5 4.5 0 0 1 8 2.8c0 5.2-8 10-8 10z" /></svg>
+  ),
+  coin: ( // UBUKIRE — Prosperity
+    <svg {...iconProps}><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5v9M15.5 9.8c-.6-1-1.9-1.5-3.5-1.5-1.9 0-3.1.9-3.1 2.2 0 2.9 6.9 1.4 6.9 4.3 0 1.3-1.4 2.2-3.4 2.2-1.7 0-3-.6-3.6-1.6" /></svg>
+  ),
+  book: (
+    <svg {...iconProps}><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13" /><path d="M9 7.5h6" /></svg>
+  ),
+  sprout: (
+    <svg {...iconProps}><path d="M12 21v-8" /><path d="M12 13c0-4.4 3-8 8-8 0 4.4-3 8-8 8z" /><path d="M12 13c0-3-2.2-5.5-6-5.5 0 3 2.2 5.5 6 5.5z" /></svg>
+  ),
+  person: (
+    <svg {...iconProps}><circle cx="12" cy="8" r="3.4" /><path d="M5.5 20c.8-3.6 3.3-5.5 6.5-5.5s5.7 1.9 6.5 5.5" /></svg>
+  ),
+  whatsapp: (
+    <svg {...iconProps}><path d="M20.5 11.9a8.5 8.5 0 0 1-12.6 7.4L3.5 20.5l1.3-4.2a8.5 8.5 0 1 1 15.7-4.4z" /><path d="M8.8 8.3c-.3.8-.1 2.1.9 3.6 1.1 1.7 2.6 2.7 4.4 3.3.7.2 1.4 0 1.8-.5.3-.4.4-1 .2-1.3l-1.9-.9c-.3-.2-.7-.1-.9.2l-.4.6c-.2.2-.5.3-.8.1-1.2-.6-2-1.4-2.6-2.6-.1-.3 0-.6.2-.8l.5-.5c.3-.3.4-.7.2-1l-.9-1.9c-.4-.6-1.5-.3-1.7 1.2z" fill="currentColor" stroke="none" /></svg>
+  ),
+};
 
 export default function AboutPage() {
   const { language } = useLanguage();
-  
-  const categories = [
-    { name_en: 'Heaven', name_rw: 'IJURU', color: '#3b82f6', desc_en: 'Spiritual growth and faith', desc_rw: 'Imana n\'ubuzima bw\'umwuka' },
-    { name_en: 'Home', name_rw: 'URUGO', color: '#8b5cf6', desc_en: 'Family and household', desc_rw: 'Umuryango n\'urugo' },
-    { name_en: 'Self-Knowledge', name_rw: 'KWIMENYA', color: '#ec4899', desc_en: 'Personal development', desc_rw: 'Kwimenya no gukura' },
-    { name_en: 'Community', name_rw: 'UBUMANA', color: '#f59e0b', desc_en: 'Relationships', desc_rw: 'Ubucuti n\'ubumwe' },
-    { name_en: 'Parenting', name_rw: 'KURERA', color: '#10b981', desc_en: 'Raising children', desc_rw: 'Uburere bw\'abana' },
-    { name_en: 'Love', name_rw: 'URUKUNDO', color: '#ef4444', desc_en: 'Love and relationships', desc_rw: 'Urukundo n\'imibanire' },
-    { name_en: 'Prosperity', name_rw: 'UBUKIRE', color: '#84cc16', desc_en: 'Wealth and abundance', desc_rw: 'Ubukire n\'iterambere' },
+
+  const categoryIcons = [icons.sun, icons.home, icons.bulb, icons.users, icons.child, icons.heart, icons.coin];
+  const categories = NOVA_CATEGORIES.map((c, i) => ({ ...c, icon: categoryIcons[i] }));
+
+  const values = [
+    {
+      name_en: 'Truth', name_rw: 'Ukuri', icon: icons.book,
+      desc_en: 'We speak the truth of God\'s Word into everyday life.',
+      desc_rw: 'Turavuga ukuri kw\'Ijambo ry\'Imana mu buzima bwa buri munsi.',
+    },
+    {
+      name_en: 'Love', name_rw: 'Urukundo', icon: icons.heart,
+      desc_en: 'We believe love is the most powerful force for transformation.',
+      desc_rw: 'Turemera ko urukundo ari imbaraga zikomeye zo guhindura.',
+    },
+    {
+      name_en: 'Growth', name_rw: 'Gukura', icon: icons.sprout,
+      desc_en: 'We help people grow in spirit, mind, and relationships.',
+      desc_rw: 'Turafasha abantu gukura mu mwuka, ubwenge, n\'imibanire.',
+    },
   ];
 
   return (
-    <div className="min-h-screen">
-      {/* Hero Banner */}
-      <div className="relative bg-gradient-to-b from-black via-[#0a0a0a] to-[#0a0a0a] py-20 md:py-28 overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute inset-0" style={{
-            backgroundImage: 'radial-gradient(circle at 2px 2px, rgba(255,255,255,0.15) 1px, transparent 0)',
-            backgroundSize: '32px 32px'
-          }} />
-        </div>
-        <div className="container relative z-10 text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6">
-            <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-            <span className="text-xs font-mono uppercase tracking-wider text-muted">About Nova</span>
-          </div>
-          <h1 className="text-4xl md:text-6xl font-extrabold mb-6 bg-gradient-to-r from-white to-white/60 bg-clip-text text-transparent">
-            {language === 'rw' ? 'Abo turi bo' : 'Who We Are'}
-          </h1>
-          <p className="text-lg md:text-xl text-muted max-w-3xl mx-auto leading-relaxed">
-            {language === 'rw' 
-              ? 'Podcasts zituma ubuzima bwawe buhinduka, zivuga mu rurimi rwawe.'
-              : 'Podcasts that transform your life, spoken in your language.'}
-          </p>
-        </div>
-      </div>
+    <div className="container py-10 md:py-14">
+      <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-start">
 
-      {/* Mission Section */}
-      <div className="container py-16 md:py-24">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl md:text-4xl font-bold mb-8 text-center">
-            {language === 'rw' ? 'Intego Yacu' : 'Our Mission'}
-          </h2>
-          <div className="space-y-6 text-lg leading-relaxed text-muted">
-            <p>
-              {language === 'rw'
-                ? 'Nova yakomotse ku nyota idasanzwe — inyota y’igisekuru gishaka ibisobanuro n’intego y’ubuzima irenze urusaku n’urujijo by’isi ya none. Turi urubuga rw’amajwi rushingiye kuri Kristo, rwemera ko buri muntu afite muri we imbuto y’ubushobozi n’ubwiza Imana yamushyizemo, itegereje gukangurwa n’ijambo ryiza rivuzwe mu gihe gikwiye.'
-                : 'Nova was born out of a deep hunger — the hunger of a generation seeking meaning beyond the noise of modern life. We are a Christ-centred audio platform that believes every person carries within them a seed of greatness, waiting to be awakened by the right word at the right moment.'}
-            </p>
-            <p>
-              {language === 'rw'
-                ? 'Binyuze mu nkuru zateguwe neza, inyigisho n’ibiganiro byubakiye ku byiciro birindwi by’ubuzima — IJURU, URUGO, KWIMENYA, UBUMANA, KURERA, URUKUNDO, na UBUKIRE — Nova yita ku muntu wese uko yakabaye: umwuka, ibitekerezo, umuryango, imibanire n’intego y’ubuzima. Buri nkuru ni ubutumire bwo kujya mu mizi y’ibintu, kubaho neza kurushaho, no kuba uwo Imana yakuremeye kuba we.'
-                : 'Through carefully crafted stories, teachings, and conversations organised into seven life categories — IJURU, URUGO, KWIMENYA, UBUMANA, KURERA, URUKUNDO, and UBUKIRE — Nova speaks to the whole person: spirit, mind, family, relationships, and purpose. Each story is an invitation to go deeper, to live better, and to become who God created you to be.'}
-            </p>
-            <p>
-              {language === 'rw'
-                ? 'Twishimira kuba dushingiye mu Rwanda, tuvuga Ikinyarwanda kandi twubakiye ku mutima w’Abanyarwanda — abantu barangwa no kwihangana, kwizera no kugira icyizere gikomeye cy’ejo hazaza.'
-                : 'We are proudly rooted in Rwanda, speaking in Kinyarwanda and carrying the heartbeat of our people — a people of resilience, faith, and extraordinary hope.'}
-            </p>
+        {/* Left — intro */}
+        <div>
+          <div className="text-xs font-mono uppercase tracking-widest text-primary mb-4">
+            {language === 'rw' ? 'IBYEREKEYE NOVA' : 'ABOUT NOVA'}
           </div>
-        </div>
-      </div>
-
-      {/* Categories Section */}
-      <div className="bg-[var(--surface)] py-16 md:py-24">
-        <div className="container">
-          <div className="max-w-4xl mx-auto mb-12 text-center">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">
-              {language === 'rw' ? 'Ibyiciro byacu birindwi' : 'Our Seven Categories'}
-            </h2>
-            <p className="text-muted text-lg">
-              {language === 'rw'
-                ? 'Buri cyiciro kivuga ku gice cy\'ubuzima bwawe, kiguha inyigisho n\'imbaraga zo gukura.'
-                : 'Each category speaks to a part of your life, giving you wisdom and strength to grow.'}
-            </p>
-          </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
-            {categories.map((cat) => (
-              <div
-                key={cat.name_rw}
-                className="bg-black/40 rounded-xl p-6 border border-white/5 hover:border-white/20 transition group"
-              >
-                <div
-                  className="w-12 h-12 rounded-lg mb-4 flex items-center justify-center"
-                  style={{ backgroundColor: cat.color + '20', border: `2px solid ${cat.color}40` }}
-                >
-                  <div className="w-6 h-6 rounded" style={{ backgroundColor: cat.color }} />
-                </div>
-                <h3 className="text-xl font-bold mb-2">
-                  {language === 'rw' ? cat.name_rw : cat.name_en}
-                </h3>
-                <p className="text-sm text-muted">
-                  {language === 'rw' ? cat.desc_rw : cat.desc_en}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Values Section */}
-      <div className="container py-16 md:py-24">
-        <div className="max-w-4xl mx-auto">
-          <h2 className="text-3xl md:text-4xl font-bold mb-12 text-center">
-            {language === 'rw' ? 'Indangagaciro zacu' : 'Our Values'}
-          </h2>
-          <div className="grid md:grid-cols-3 gap-8">
-            <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-primary/10 border-2 border-primary/30 flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl">✨</span>
-              </div>
-              <h3 className="text-xl font-bold mb-2">
-                {language === 'rw' ? 'Ukuri' : 'Truth'}
-              </h3>
-              <p className="text-sm text-muted">
-                {language === 'rw'
-                  ? 'Turavuga ukuri kw\'Ijambo ry\'Imana mu buzima bwa buri munsi.'
-                  : 'We speak the truth of God\'s Word into everyday life.'}
-              </p>
-            </div>
-            <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-primary/10 border-2 border-primary/30 flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl">❤️</span>
-              </div>
-              <h3 className="text-xl font-bold mb-2">
-                {language === 'rw' ? 'Urukundo' : 'Love'}
-              </h3>
-              <p className="text-sm text-muted">
-                {language === 'rw'
-                  ? 'Turemera ko urukundo ari imbaraga zikomeye zo guhindura.'
-                  : 'We believe love is the most powerful force for transformation.'}
-              </p>
-            </div>
-            <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-primary/10 border-2 border-primary/30 flex items-center justify-center mx-auto mb-4">
-                <span className="text-2xl">🌱</span>
-              </div>
-              <h3 className="text-xl font-bold mb-2">
-                {language === 'rw' ? 'Gukura' : 'Growth'}
-              </h3>
-              <p className="text-sm text-muted">
-                {language === 'rw'
-                  ? 'Turafasha abantu gukura mu mwuka, ubwenge, n\'imibanire.'
-                  : 'We help people grow in spirit, mind, and relationships.'}
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* CTA Section */}
-      <div className="bg-gradient-to-r from-primary/10 to-primary/5 py-16">
-        <div className="container text-center">
-          <h2 className="text-3xl md:text-4xl font-bold mb-4">
-            {language === 'rw' ? 'Tangira urugendo rwawe' : 'Start Your Journey'}
-          </h2>
-          <p className="text-lg text-muted mb-8 max-w-2xl mx-auto">
+          <h1 className="text-4xl md:text-5xl font-extrabold leading-tight mb-5">
             {language === 'rw'
-              ? 'Injira muri Nova ubone podcasts zizaguhindura ubuzima bwawe.'
-              : 'Join Nova and discover podcasts that will transform your life.'}
+              ? <>Ibisubizo <span className="text-primary">1000</span> By&apos;Ubuntu</>
+              : <>The <span className="text-primary">1000</span> Free Solutions</>}
+          </h1>
+          <p className="text-base md:text-lg text-muted leading-relaxed mb-4 max-w-lg">
+            {language === 'rw'
+              ? 'Audio ishingiye kuri Kristo ku muntu wose, ivuga mu rurimi rwawe.'
+              : 'Christ-centred audio for the whole person, spoken in your language.'}
           </p>
-          <div className="flex gap-4 justify-center flex-wrap">
-            <a
+          <p className="text-sm text-muted/80 leading-relaxed mb-7 max-w-lg">
+            {language === 'rw'
+              ? 'Binyuze mu nkuru n\'inyigisho biteguwe neza mu byiciro birindwi by\'ubuzima, Nova yita ku muntu wese: umwuka, ibitekerezo, umuryango, imibanire n\'intego y\'ubuzima.'
+              : 'Through carefully crafted stories and teachings across seven life categories, Nova speaks to the whole person — spirit, mind, family, relationships, and purpose.'}
+          </p>
+
+          <div className="flex gap-3 flex-wrap mb-8">
+            <Link
               href="/episodes"
-              className="px-6 py-3 rounded-lg bg-primary text-black font-semibold hover:opacity-90 transition"
+              className="px-5 py-2.5 rounded-lg bg-primary text-black font-semibold text-sm hover:opacity-90 transition flex items-center gap-2"
             >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
               {language === 'rw' ? 'Tangira Kumva' : 'Start Listening'}
-            </a>
-            <a
+            </Link>
+            <Link
               href="/pricing"
-              className="px-6 py-3 rounded-lg border border-white/20 text-white font-semibold hover:bg-white/5 transition"
+              className="px-5 py-2.5 rounded-lg border border-white/20 text-white font-semibold text-sm hover:bg-white/5 transition"
             >
               {language === 'rw' ? 'Reba Ibiciro' : 'View Pricing'}
+            </Link>
+          </div>
+
+          {/* Contact — supplied by the client in the reference layout */}
+          <div className="space-y-2.5 text-sm">
+            <div className="flex items-center gap-2.5 text-muted">
+              <span className="text-primary">{icons.person}</span>
+              <span>
+                <span className="text-muted/70">{language === 'rw' ? 'Washinze:' : 'Founder:'}</span>{' '}
+                <span className="text-white font-medium">Ithiel UWIZERA</span>
+              </span>
+            </div>
+            <a
+              href="https://wa.me/250789349379"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-2.5 text-muted hover:text-white transition group w-fit"
+            >
+              <span className="text-primary">{icons.whatsapp}</span>
+              <span>
+                <span className="text-muted/70">WhatsApp:</span>{' '}
+                <span className="text-white font-medium group-hover:text-primary transition">+250 789 349 379</span>
+              </span>
             </a>
+          </div>
+        </div>
+
+        {/* Right — categories + values */}
+        <div>
+          <div className="text-xs font-mono uppercase tracking-widest text-primary mb-4">
+            {language === 'rw' ? 'IBYICIRO BIRINDWI' : 'SEVEN CATEGORIES'}
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
+            {categories.map((cat) => (
+              <Link
+                key={cat.slug}
+                href={`/categories/${cat.slug}`}
+                title={language === 'rw' ? cat.desc_rw : cat.desc_en}
+                className="rounded-xl p-3.5 border border-white/5 bg-white/[0.02] hover:bg-white/5 hover:border-white/15 transition group"
+              >
+                <div
+                  className="w-9 h-9 rounded-lg mb-2.5 flex items-center justify-center transition-transform group-hover:scale-110"
+                  style={{ backgroundColor: cat.color + '1a', color: cat.color, border: `1px solid ${cat.color}40` }}
+                >
+                  {cat.icon}
+                </div>
+                <div className="text-sm font-bold leading-tight">{cat.name_rw}</div>
+                <div className="text-[11px] text-muted leading-tight mt-0.5">{cat.name_en}</div>
+              </Link>
+            ))}
+          </div>
+
+          <div className="text-xs font-mono uppercase tracking-widest text-primary mt-9 mb-4">
+            {language === 'rw' ? 'INDANGAGACIRO ZACU' : 'OUR VALUES'}
+          </div>
+          <div className="grid sm:grid-cols-3 gap-4">
+            {values.map((v) => (
+              <div key={v.name_en} className="flex sm:block items-start gap-3">
+                <div className="w-9 h-9 shrink-0 rounded-lg bg-primary/10 border border-primary/30 text-primary flex items-center justify-center">
+                  {v.icon}
+                </div>
+                <div>
+                  <div className="text-sm font-bold">
+                    {language === 'rw' ? v.name_rw : v.name_en}
+                  </div>
+                  <div className="text-xs text-muted leading-snug mt-1">
+                    {language === 'rw' ? v.desc_rw : v.desc_en}
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>

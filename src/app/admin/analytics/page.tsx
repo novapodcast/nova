@@ -2,9 +2,26 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabaseClient';
 import { useAdminGuard } from '@/lib/useAdminGuard';
+import { GrowthChart, ActivityChart, DistributionBar } from '@/components/admin/Charts';
+
+type UserMetrics = {
+  unavailable?: boolean;
+  reason?: string;
+  total?: number;
+  adminAccounts?: number;
+  newUsers?: number;
+  returningUsers?: number;
+  paidUsers?: number;
+  freeUsers?: number;
+  growth?: Array<{ period: string; newUsers: number; totalUsers: number }>;
+  activity?: Array<{ period: string; newUsers: number; returningUsers: number }>;
+  truncated?: boolean;
+};
 
 type AnalyticsData = {
   totalUsers: number;
+  totalUsersSource?: 'auth.users' | 'profiles';
+  users?: UserMetrics;
   activeSubscriptions: number;
   expiredSubscriptions: number;
   totalRevenue: number;
@@ -34,10 +51,22 @@ export default function AdminAnalyticsPage() {
     }
   }, [authorized]);
 
-  async function fetchAnalytics() {
+  function applyPreset(days: number | null) {
+    const endD = new Date();
+    const startD = days === null ? new Date(2020, 0, 1) : new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    const s = startD.toISOString().slice(0, 10);
+    const e = endD.toISOString().slice(0, 10);
+    setStart(s);
+    setEnd(e);
+    fetchAnalytics(s, e);
+  }
+
+  async function fetchAnalytics(startOverride?: string, endOverride?: string) {
+    const s = startOverride ?? start;
+    const e = endOverride ?? end;
     setLoading(true);
     setError(null);
-    
+
     try {
       const { data: { session } } = await supabase.auth.getSession();
       const token = session?.access_token;
@@ -48,8 +77,8 @@ export default function AdminAnalyticsPage() {
       }
 
       const params = new URLSearchParams();
-      if (start) params.set('start', new Date(start).toISOString());
-      if (end) params.set('end', new Date(end).toISOString());
+      if (s) params.set('start', new Date(s).toISOString());
+      if (e) params.set('end', new Date(e).toISOString());
 
       const res = await fetch(`/api/admin/analytics${params.toString() ? `?${params}` : ''}` , {
         headers: { Authorization: `Bearer ${token}` },
@@ -77,12 +106,18 @@ export default function AdminAnalyticsPage() {
     const data = {
       summary: {
         totalUsers: analytics.totalUsers,
+        newUsers: analytics.users?.newUsers ?? null,
+        returningUsers: analytics.users?.returningUsers ?? null,
+        paidUsers: analytics.users?.paidUsers ?? null,
+        freeUsers: analytics.users?.freeUsers ?? null,
         activeSubscriptions: analytics.activeSubscriptions,
         totalRevenue: analytics.totalRevenue,
         totalEpisodes: analytics.totalEpisodes,
         premiumEpisodes: analytics.premiumEpisodes,
         recentSignups: analytics.recentSignups,
       },
+      userGrowth: analytics.users?.growth ?? [],
+      userActivity: analytics.users?.activity ?? [],
       topEpisodes: analytics.topEpisodes,
       revenueByPlan: analytics.revenueByPlan,
       dailyListens: analytics.dailyListens ?? [],
@@ -103,6 +138,10 @@ export default function AdminAnalyticsPage() {
       const csvRows: (string | number)[][] = [
         ['Metric', 'Value'],
         ['Total Users', analytics.totalUsers],
+        ['New Users (range)', analytics.users?.newUsers ?? 'n/a'],
+        ['Returning Users (range)', analytics.users?.returningUsers ?? 'n/a'],
+        ['Paid Users', analytics.users?.paidUsers ?? 'n/a'],
+        ['Free Users', analytics.users?.freeUsers ?? 'n/a'],
         ['Active Subscriptions', analytics.activeSubscriptions],
         ['Total Revenue (RWF)', analytics.totalRevenue],
         ['Total Episodes', analytics.totalEpisodes],
@@ -168,7 +207,7 @@ export default function AdminAnalyticsPage() {
           <h3 className="text-lg font-semibold text-red-400 mb-2">Failed to load analytics</h3>
           <p className="text-sm text-red-300 mb-4">{error}</p>
           <button
-            onClick={fetchAnalytics}
+            onClick={() => fetchAnalytics()}
             className="px-4 py-2 bg-red-500/20 hover:bg-red-500/30 text-red-300 rounded-lg transition"
           >
             Retry
@@ -198,7 +237,18 @@ export default function AdminAnalyticsPage() {
           <label className="block text-xs text-muted mb-1">End</label>
           <input type="date" value={end} onChange={(e)=>setEnd(e.target.value)} className="px-3 py-2 rounded bg-white/5 border border-white/10" />
         </div>
-        <button onClick={fetchAnalytics} className="px-4 py-2 bg-primary text-black rounded-lg mt-4 md:mt-0">Apply</button>
+        <button onClick={() => fetchAnalytics()} className="px-4 py-2 bg-primary text-black rounded-lg mt-4 md:mt-0">Apply</button>
+        <div className="flex gap-2 mt-4 md:mt-0 md:ml-2">
+          {[['7d', 7], ['30d', 30], ['90d', 90], ['All', null]].map(([label, days]) => (
+            <button
+              key={label as string}
+              onClick={() => applyPreset(days as number | null)}
+              className="px-3 py-2 bg-white/10 text-white/80 rounded-lg hover:bg-white/20 transition text-sm"
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
       <div className="flex items-center justify-between mb-8">
         <div>
@@ -220,6 +270,74 @@ export default function AdminAnalyticsPage() {
           </button>
         </div>
       </div>
+
+      {/* ---- User metrics ---- */}
+      {analytics.users && !analytics.users.unavailable && (
+        <>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-5 mb-8">
+            <div className="bg-[var(--surface)] rounded-xl p-6 ring-1 ring-white/5">
+              <div className="text-sm text-muted mb-1">Total Users</div>
+              <div className="text-3xl font-bold">{(analytics.users.total ?? 0).toLocaleString()}</div>
+              <div className="text-xs text-muted mt-2">
+                registered accounts{analytics.users.adminAccounts ? ` · ${analytics.users.adminAccounts} admin` : ''}
+                {analytics.totalUsersSource === 'profiles' ? ' · profiles table' : ''}
+              </div>
+            </div>
+            <div className="bg-[var(--surface)] rounded-xl p-6 ring-1 ring-white/5">
+              <div className="text-sm text-muted mb-1">New Users</div>
+              <div className="text-3xl font-bold">{(analytics.users.newUsers ?? 0).toLocaleString()}</div>
+              <div className="text-xs text-muted mt-2">joined in selected period</div>
+            </div>
+            <div className="bg-[var(--surface)] rounded-xl p-6 ring-1 ring-white/5">
+              <div className="text-sm text-muted mb-1">Returning Users</div>
+              <div className="text-3xl font-bold">{(analytics.users.returningUsers ?? 0).toLocaleString()}</div>
+              <div className="text-xs text-muted mt-2">signed in during period, joined before</div>
+            </div>
+            <div className="bg-[var(--surface)] rounded-xl p-6 ring-1 ring-white/5">
+              <div className="text-sm text-muted mb-1">Paid Users</div>
+              <div className="text-3xl font-bold text-primary">{(analytics.users.paidUsers ?? 0).toLocaleString()}</div>
+              <div className="text-xs text-muted mt-2">active paid subscription now</div>
+            </div>
+            <div className="bg-[var(--surface)] rounded-xl p-6 ring-1 ring-white/5">
+              <div className="text-sm text-muted mb-1">Free Users</div>
+              <div className="text-3xl font-bold">{(analytics.users.freeUsers ?? 0).toLocaleString()}</div>
+              <div className="text-xs text-muted mt-2">no active paid subscription</div>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-5 mb-8">
+            <div className="bg-[var(--surface)] rounded-xl p-6 ring-1 ring-white/5">
+              <h2 className="text-xl font-semibold mb-1">User Growth</h2>
+              <p className="text-xs text-muted mb-4">Cumulative accounts (line) and new accounts per month (bars)</p>
+              <GrowthChart data={analytics.users.growth ?? []} />
+            </div>
+            <div className="bg-[var(--surface)] rounded-xl p-6 ring-1 ring-white/5">
+              <h2 className="text-xl font-semibold mb-1">New vs Returning</h2>
+              <p className="text-xs text-muted mb-4">
+                Weekly accounts created (green) vs pre-existing users signing in (blue)
+              </p>
+              <ActivityChart data={analytics.users.activity ?? []} />
+            </div>
+          </div>
+
+          <div className="bg-[var(--surface)] rounded-xl p-6 ring-1 ring-white/5 mb-8">
+            <h2 className="text-xl font-semibold mb-1">Plan Distribution</h2>
+            <p className="text-xs text-muted mb-4">Current paid vs free accounts (all registered users)</p>
+            <DistributionBar paid={analytics.users.paidUsers ?? 0} free={analytics.users.freeUsers ?? 0} />
+          </div>
+        </>
+      )}
+      {analytics.users?.unavailable && (
+        <div className="bg-[var(--surface)] rounded-xl p-6 ring-1 ring-white/5 mb-8">
+          <h2 className="text-xl font-semibold mb-2">User Metrics</h2>
+          <p className="text-sm text-muted">
+            Detailed user metrics (new / returning / paid / free, growth charts) require the
+            service-role key on the server{analytics.users.reason === 'query_failed' ? ' — the query failed' : ''}.
+            {analytics.totalUsersSource === 'profiles' &&
+              ' The Total Users figure below is currently sourced from the profiles table and may undercount registered accounts.'}
+          </p>
+        </div>
+      )}
 
       <div className="grid md:grid-cols-3 gap-5 mb-8">
         <div className="bg-[var(--surface)] rounded-xl p-6 ring-1 ring-white/5">

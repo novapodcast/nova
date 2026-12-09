@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { verifyAdmin, getAdminClient } from '@/lib/auth/admin';
+import { computeUserMetrics } from '@/lib/userMetrics';
 
 export async function GET(request: NextRequest) {
   try {
@@ -23,6 +24,9 @@ export async function GET(request: NextRequest) {
     const startParam = searchParams.get('start');
     const endAt = endParam ? new Date(endParam) : new Date();
     const startAt = startParam ? new Date(startParam) : new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    if (isNaN(startAt.getTime()) || isNaN(endAt.getTime()) || startAt > endAt) {
+      return NextResponse.json({ error: 'Invalid date range' }, { status: 400 });
+    }
     const startISO = startAt.toISOString();
     const endISO = endAt.toISOString();
     const nowISO = new Date().toISOString();
@@ -281,8 +285,78 @@ export async function GET(request: NextRequest) {
       count: data.count,
     }));
 
+    // ---- User metrics (auth.users is the authoritative account table) ----
+    // Definitions:
+    //   total      = all registered auth.users accounts
+    //   newUsers   = accounts created within [start,end]
+    //   returning  = accounts created before start AND last_sign_in_at within [start,end]
+    //                (activity signal = sign-in; no playback/analytics events exist yet)
+    //   paidUsers  = distinct users with user_subscriptions status='active',
+    //                expires_at > now, and pricing_tiers.rank > 0 (mirrors get_user_tier_rank)
+    //   freeUsers  = total - paidUsers (no sub / expired / cancelled / past_due / rank 0)
+    let usersBlock: any = { unavailable: false };
+    let totalRegistered = 0;
+    if (!adminClient) {
+      // Service-role key not configured: auth.admin.* is unavailable.
+      usersBlock = { unavailable: true, reason: 'service_role_not_configured' };
+    } else {
+      try {
+        type AuthUserLite = { id: string; created_at?: string; last_sign_in_at?: string | null };
+        const allUsers: AuthUserLite[] = [];
+        let truncated = false;
+        for (let page = 1; page <= 50; page++) {
+          const { data, error } = await adminClient.auth.admin.listUsers({ page, perPage: 1000 });
+          if (error) throw error;
+          const batch: AuthUserLite[] = data?.users || [];
+          allUsers.push(...batch);
+          if (batch.length < 1000) break;
+          if (page === 50) truncated = true;
+        }
+
+        // Admin accounts (informational; profiles coverage may be incomplete)
+        const { data: adminProfiles } = await clientForRead
+          .from('profiles')
+          .select('id')
+          .eq('is_admin', true);
+        const adminIds = new Set((adminProfiles || []).map((p: any) => p.id));
+
+        // Paid users: active + unexpired subscription on a paid tier (rank > 0)
+        const { data: activeSubs } = await clientForRead
+          .from('user_subscriptions')
+          .select('user_id, plan_id')
+          .eq('status', 'active')
+          .gt('expires_at', nowISO);
+        const paidPlanIds = new Set(
+          (activeSubs || []).map((s: any) => s.plan_id).filter(Boolean),
+        );
+        const { data: paidTiers } = paidPlanIds.size
+          ? await clientForRead
+              .from('pricing_tiers')
+              .select('id')
+              .in('id', Array.from(paidPlanIds))
+              .gt('rank', 0)
+          : { data: [] };
+        const paidTierIds = new Set((paidTiers || []).map((t: any) => t.id));
+        const paidUserIds = new Set<string>(
+          (activeSubs || [])
+            .filter((s: any) => s.plan_id && paidTierIds.has(s.plan_id))
+            .map((s: any) => s.user_id as string),
+        );
+
+        totalRegistered = allUsers.length;
+        usersBlock = computeUserMetrics(allUsers, paidUserIds, startAt, endAt, adminIds.size, truncated);
+      } catch (e) {
+        console.error('Error computing user metrics:', e);
+        usersBlock = { unavailable: true, reason: 'query_failed' };
+      }
+    }
+
     return NextResponse.json({
-      totalUsers: totalUsers || 0,
+      // totalUsers prefers the authoritative auth.users count when service role
+      // is available; otherwise falls back to the legacy profiles count.
+      totalUsers: usersBlock.unavailable ? totalUsers || 0 : totalRegistered,
+      totalUsersSource: usersBlock.unavailable ? 'profiles' : 'auth.users',
+      users: usersBlock,
       activeSubscriptions: activeSubscriptions || 0,
       expiredSubscriptions: totalExpiredSubscriptions,
       totalRevenue,

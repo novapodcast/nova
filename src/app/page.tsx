@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useLanguage } from '../contexts/LanguageContext';
 import { t } from '../lib/i18n';
 import NewsletterSignup from '../components/NewsletterSignup';
-import HeroCarousel, { CarouselSlide } from '../components/HeroCarousel';
+import HeroCarousel from '../components/HeroCarousel';
 import PlayOverlay from '@/components/PlayOverlay';
 import ContentTierBadge from '@/components/ContentTierBadge';
 import { fetchFeaturedPublicPodcasts, PODCAST_CARD_COLUMNS } from '@/lib/data/podcasts';
@@ -23,6 +23,7 @@ interface Podcast {
   speaker_name: string | null;
   total_episodes: number | null;
   total_listeners: number | null;
+  updated_at?: string | null;
   access_tier?: { rank: number } | null;
 }
 
@@ -48,8 +49,7 @@ interface ContinueListeningItem {
 export default function HomePage() {
   const { language } = useLanguage();
   const [featuredPodcasts, setFeaturedPodcasts] = useState<Podcast[]>([]);
-  const [slides, setSlides] = useState<CarouselSlide[]>([]);
-  const [metrics, setMetrics] = useState<{ viewers: number; episodes: number; minutes_listened: number; categories: { id: string; name_en: string; name_rw: string }[] } | null>(null);
+  const [metrics, setMetrics] = useState<{ viewers: number; episodes: number; minutes_listened: number; categories: { id: string; slug: string; name_en: string; name_rw: string }[] } | null>(null);
   const [continueItems, setContinueItems] = useState<ContinueListeningItem[]>([]);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userTierRank, setUserTierRank] = useState(0);
@@ -59,16 +59,7 @@ export default function HomePage() {
       const { data } = await fetchFeaturedPublicPodcasts(8, supabase, PODCAST_CARD_COLUMNS);
       if (data) setFeaturedPodcasts(data as unknown as Podcast[]);
     }
-    async function loadSlides() {
-      const { data } = await supabase
-        .from('carousel_slides')
-        .select('title_en, title_rw, subtitle_en, subtitle_rw, description_en, description_rw, cta_label_en, cta_label_rw, cta_url, background_image_url, background_color')
-        .eq('is_active', true)
-        .order('sort_order', { ascending: true });
-      if (data) setSlides(data as CarouselSlide[]);
-    }
     loadFeatured();
-    loadSlides();
     loadContinueListening();
     // Site metrics (traffic counters + categories)
     fetch('/api/site-metrics').then(r => r.ok ? r.json() : null).then((d) => setMetrics(d)).catch(() => {});
@@ -92,8 +83,8 @@ export default function HomePage() {
 
   return (
     <div>
-      {/* Hero Carousel */}
-      <HeroCarousel language={language} slides={slides} />
+      {/* Hero Carousel — real uploaded podcast cards */}
+      <HeroCarousel language={language} podcasts={featuredPodcasts} userTierRank={userTierRank} />
 
       {/* Platform categories — keep discovery near the top */}
       <section className="container py-8 md:py-6">
@@ -110,7 +101,7 @@ export default function HomePage() {
               {metrics.categories.map((c) => (
                 <Link
                   key={(c.name_en || c.name_rw)}
-                  href={`/podcasts?category=${encodeURIComponent(language === 'rw' ? c.name_rw : c.name_en)}`}
+                  href={`/categories/${c.slug}`}
                   className="px-4 py-2 rounded-full text-sm font-semibold whitespace-nowrap bg-white/5 text-white border border-white/10 hover:bg-white/10 transition-colors"
                 >
                   {language === 'rw' ? c.name_rw : c.name_en}

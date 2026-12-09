@@ -194,7 +194,7 @@ export default function PricingPage() {
             </ul>
             <Link
               href={isAuthenticated ? "/dashboard" : "/signup"}
-              className="w-full px-4 py-2.5 rounded-lg bg-white/5 text-white font-semibold hover:bg-white/10 transition text-center block"
+              className="w-full px-4 py-2.5 rounded-lg bg-primary text-black font-semibold hover:opacity-90 transition text-center block"
             >
               {isAuthenticated ? t('common.viewDashboard', language) : t('pricing.getStarted', language)}
             </Link>
