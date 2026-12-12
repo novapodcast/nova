@@ -166,7 +166,7 @@ export default function AboutPage() {
           <div className="grid sm:grid-cols-3 gap-4">
             {values.map((v) => (
               <div key={v.name_en} className="flex sm:block items-start gap-3">
-                <div className="w-9 h-9 shrink-0 rounded-lg bg-primary/10 border border-primary/30 text-primary flex items-center justify-center">
+                <div className="w-9 h-9 shrink-0 rounded-lg bg-primary/10 border border-primary/30 text-primary flex items-center justify-center sm:mx-auto">
                   {v.icon}
                 </div>
                 <div>
