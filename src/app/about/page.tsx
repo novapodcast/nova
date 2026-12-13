@@ -160,26 +160,30 @@ export default function AboutPage() {
             ))}
           </div>
 
-          <div className="text-xs font-mono uppercase tracking-widest text-primary mt-9 mb-4">
-            {language === 'rw' ? 'INDANGAGACIRO ZACU' : 'OUR VALUES'}
-          </div>
-          <div className="grid sm:grid-cols-3 gap-4">
-            {values.map((v) => (
-              <div key={v.name_en} className="flex sm:block items-start gap-3">
-                <div className="w-9 h-9 shrink-0 rounded-lg bg-primary/10 border border-primary/30 text-primary flex items-center justify-center sm:mx-auto">
-                  {v.icon}
+        </div>
+      </div>
+
+      {/* OUR VALUES — full width below the two-column grid */}
+      <div className="mt-12">
+        <div className="text-xs font-mono uppercase tracking-widest text-primary mb-4">
+          {language === 'rw' ? 'INDANGAGACIRO ZACU' : 'OUR VALUES'}
+        </div>
+        <div className="grid sm:grid-cols-3 gap-4 sm:gap-8 lg:gap-12 max-w-3xl">
+          {values.map((v) => (
+            <div key={v.name_en} className="flex sm:block items-start gap-3">
+              <div className="w-9 h-9 shrink-0 rounded-lg bg-primary/10 border border-primary/30 text-primary flex items-center justify-center sm:mx-auto">
+                {v.icon}
+              </div>
+              <div>
+                <div className="text-sm font-bold sm:text-center">
+                  {language === 'rw' ? v.name_rw : v.name_en}
                 </div>
-                <div>
-                  <div className="text-sm font-bold sm:text-center">
-                    {language === 'rw' ? v.name_rw : v.name_en}
-                  </div>
-                  <div className="text-xs text-muted leading-snug mt-1">
-                    {language === 'rw' ? v.desc_rw : v.desc_en}
-                  </div>
+                <div className="text-xs text-muted leading-snug mt-1">
+                  {language === 'rw' ? v.desc_rw : v.desc_en}
                 </div>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
       </div>
     </div>
