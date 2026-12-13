@@ -169,7 +169,7 @@ function Footer() {
   const { language } = useLanguage();
 
   return (
-    <footer className="mt-24 border-t border-white/5">
+    <footer className="mt-24 border-t border-white/5 bg-[#121212]">
       <div className="container py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           <div className="md:col-span-2">
@@ -179,20 +179,26 @@ function Footer() {
             </div>
             <p className="text-sm text-muted max-w-sm leading-relaxed">{language === 'rw' ? 'Podcasts zituma ubuzima bwawe buhinduka, zivuga mu rurimi rwawe.' : 'Podcasts that transform your life, spoken in your language.'}</p>
           </div>
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-white/80 mb-3">{language === 'rw' ? 'Ibyerekeye' : 'Explore'}</div>
-            <div className="flex flex-col gap-2 text-sm text-muted">
-              <Link href="/podcasts" className="hover:text-white transition-colors">{t('nav.podcasts', language)}</Link>
-              <Link href="/pricing" className="hover:text-white transition-colors">{t('nav.pricing', language)}</Link>
-              <Link href="/about" className="hover:text-white transition-colors">{t('nav.about', language)}</Link>
-              <Link href="/contact" className="hover:text-white transition-colors">{t('nav.contact', language)}</Link>
+          <div className="md:col-span-2 grid grid-cols-2 gap-6">
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-white/80 mb-3">{language === 'rw' ? 'Ibyerekeye' : 'Explore'}</div>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted">
+                <Link href="/podcasts" className="hover:text-white transition-colors">{t('nav.podcasts', language)}</Link>
+                <span className="text-white/20" aria-hidden="true">|</span>
+                <Link href="/pricing" className="hover:text-white transition-colors">{t('nav.pricing', language)}</Link>
+                <span className="text-white/20" aria-hidden="true">|</span>
+                <Link href="/about" className="hover:text-white transition-colors">{t('nav.about', language)}</Link>
+                <span className="text-white/20" aria-hidden="true">|</span>
+                <Link href="/contact" className="hover:text-white transition-colors">{t('nav.contact', language)}</Link>
+              </div>
             </div>
-          </div>
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-white/80 mb-3">{language === 'rw' ? 'Amategeko' : 'Legal'}</div>
-            <div className="flex flex-col gap-2 text-sm text-muted">
-              <Link href="/terms" className="hover:text-white transition-colors">{t('footer.terms', language)}</Link>
-              <Link href="/privacy" className="hover:text-white transition-colors">{t('footer.privacy', language)}</Link>
+            <div>
+              <div className="text-xs font-semibold uppercase tracking-wider text-white/80 mb-3">{language === 'rw' ? 'Amategeko' : 'Legal'}</div>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted">
+                <Link href="/terms" className="hover:text-white transition-colors">{t('footer.terms', language)}</Link>
+                <span className="text-white/20" aria-hidden="true">|</span>
+                <Link href="/privacy" className="hover:text-white transition-colors">{t('footer.privacy', language)}</Link>
+              </div>
             </div>
           </div>
         </div>

@@ -170,7 +170,7 @@ export default function AboutPage() {
                   {v.icon}
                 </div>
                 <div>
-                  <div className="text-sm font-bold">
+                  <div className="text-sm font-bold sm:text-center">
                     {language === 'rw' ? v.name_rw : v.name_en}
                   </div>
                   <div className="text-xs text-muted leading-snug mt-1">
