@@ -177,7 +177,7 @@ function Footer() {
               <img src="/favicon.svg" alt="Nova" className="h-6 w-6" />
               <span className="text-lg font-bold text-white">Nova</span>
             </div>
-            <p className="text-sm text-muted max-w-sm leading-relaxed">{language === 'rw' ? 'Podcasts zituma ubuzima bwawe buhinduka, zivuga mu rurimi rwawe.' : 'Podcasts that transform your life, spoken in your language.'}</p>
+            <p className="text-sm text-muted max-w-sm leading-relaxed">The 1000 Free Solutions</p>
           </div>
           <div className="md:col-span-2 grid grid-cols-2 gap-6">
             <div>
