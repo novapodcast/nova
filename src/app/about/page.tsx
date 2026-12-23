@@ -95,22 +95,6 @@ export default function AboutPage() {
               : 'Through carefully crafted stories and teachings across seven life categories, Nova speaks to the whole person — spirit, mind, family, relationships, and purpose.'}
           </p>
 
-          <div className="flex gap-3 flex-wrap mb-8">
-            <Link
-              href="/episodes"
-              className="px-5 py-2.5 rounded-lg bg-primary text-black font-semibold text-sm hover:opacity-90 transition flex items-center gap-2"
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-              {language === 'rw' ? 'Tangira Kumva' : 'Start Listening'}
-            </Link>
-            <Link
-              href="/pricing"
-              className="px-5 py-2.5 rounded-lg border border-white/20 text-white font-semibold text-sm hover:bg-white/5 transition"
-            >
-              {language === 'rw' ? 'Reba Ibiciro' : 'View Pricing'}
-            </Link>
-          </div>
-
           {/* Contact — supplied by the client in the reference layout */}
           <div className="space-y-2.5 text-sm">
             <div className="flex items-center gap-2.5 text-muted">
@@ -163,10 +147,28 @@ export default function AboutPage() {
         </div>
       </div>
 
-      {/* OUR VALUES — full width below the two-column grid */}
+      {/* OUR VALUES — full width below the two-column grid; header row
+          shares one horizontal line with the hero action buttons */}
       <div className="mt-12">
-        <div className="text-xs font-mono uppercase tracking-widest text-primary mb-4">
-          {language === 'rw' ? 'INDANGAGACIRO ZACU' : 'OUR VALUES'}
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 mb-4">
+          <div className="flex gap-3 flex-wrap">
+            <Link
+              href="/episodes"
+              className="px-5 py-2.5 rounded-lg bg-primary text-black font-semibold text-sm hover:opacity-90 transition flex items-center gap-2"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+              {language === 'rw' ? 'Tangira Kumva' : 'Start Listening'}
+            </Link>
+            <Link
+              href="/pricing"
+              className="px-5 py-2.5 rounded-lg border border-white/20 text-white font-semibold text-sm hover:bg-white/5 transition"
+            >
+              {language === 'rw' ? 'Reba Ibiciro' : 'View Pricing'}
+            </Link>
+          </div>
+          <div className="text-xs font-mono uppercase tracking-widest text-primary">
+            {language === 'rw' ? 'INDANGAGACIRO ZACU' : 'OUR VALUES'}
+          </div>
         </div>
         <div className="grid sm:grid-cols-3 gap-4 sm:gap-8 lg:gap-12 max-w-3xl">
           {values.map((v) => (
