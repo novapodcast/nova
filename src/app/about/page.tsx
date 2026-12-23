@@ -84,15 +84,18 @@ export default function AboutPage() {
               ? <>Ibisubizo <span className="text-primary">1000</span> By&apos;Ubuntu</>
               : <>The <span className="text-primary">1000</span> Free Solutions</>}
           </h1>
-          <p className="text-base md:text-lg text-muted leading-relaxed mb-4 max-w-lg">
+          <p className="text-lg md:text-xl font-semibold text-white leading-snug mb-4 max-w-lg">
             {language === 'rw'
               ? 'Audio ishingiye kuri Kristo ku muntu wose, ivuga mu rurimi rwawe.'
-              : 'Christ-centred audio for the whole person, spoken in your language.'}
+              : 'A Real Christ-Centered Audio Platform.'}
           </p>
-          <p className="text-sm text-muted/80 leading-relaxed mb-7 max-w-lg">
+          <p className="text-sm text-muted/80 leading-relaxed mb-5 max-w-lg">
             {language === 'rw'
               ? 'Binyuze mu nkuru n\'inyigisho biteguwe neza mu byiciro birindwi by\'ubuzima, Nova yita ku muntu wese: umwuka, ibitekerezo, umuryango, imibanire n\'intego y\'ubuzima.'
-              : 'Through carefully crafted stories and teachings across seven life categories, Nova speaks to the whole person — spirit, mind, family, relationships, and purpose.'}
+              : 'Nova shares carefully crafted stories and teachings that bring the hope of Christ into everyday life. Across seven areas of life, we address the things that matter most, from your spirit and mind to your home, relationships and God-given purpose.'}
+          </p>
+          <p className="text-primary font-semibold text-base mb-7">
+            Listen freely. Find direction. Grow.
           </p>
 
           {/* Contact — supplied by the client in the reference layout */}
