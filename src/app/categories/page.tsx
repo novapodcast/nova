@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { NOVA_CATEGORIES } from '@/lib/categories';
+import CategoryIcon from '@/components/CategoryIcon';
 
 export const metadata: Metadata = {
   title: 'Seven Categories',
@@ -33,9 +34,9 @@ export default function CategoriesPage() {
           >
             <div
               className="w-9 h-9 rounded-lg mb-3 flex items-center justify-center"
-              style={{ backgroundColor: cat.color + '1a', border: `1px solid ${cat.color}40` }}
+              style={{ backgroundColor: cat.color + '1a', color: cat.color, border: `1px solid ${cat.color}40` }}
             >
-              <div className="w-3.5 h-3.5 rounded" style={{ backgroundColor: cat.color }} />
+              <CategoryIcon slug={cat.slug} size={20} />
             </div>
             <div className="font-bold">{cat.name_rw}</div>
             <div className="text-xs text-muted mt-0.5">{cat.name_en} · {cat.desc_en}</div>
