@@ -55,10 +55,10 @@ export default function SearchPage() {
         supabase
           .from('episodes')
           .select(`
-            id, title_en, title_rw, description_en, description_rw, cover_image_url, status, duration_seconds, published_at,
+            id, title_en, title_rw, description_en, description_rw, cover_image_url, status, duration_seconds, published_at, scheduled_at,
             podcasts(id, title_en, title_rw, cover_image_url)
           `)
-          .eq('status', 'published')
+          .in('status', ['published', 'scheduled'])
           .or(`title_en.ilike.%${q}%,title_rw.ilike.%${q}%,description_en.ilike.%${q}%,description_rw.ilike.%${q}%`)
           .limit(10),
       ]);

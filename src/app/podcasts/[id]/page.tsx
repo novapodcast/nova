@@ -9,7 +9,9 @@ import { t } from '@/lib/i18n';
 import FollowButton from '@/components/FollowButton';
 import ShareButton from '@/components/ShareButton';
 import FavoriteButton from '@/components/FavoriteButton';
-import ContentTierBadge from '@/components/ContentTierBadge';
+import AccessBadge from '@/components/AccessBadge';
+import { isReleased, isUpcoming } from '@/lib/release';
+import { useReleaseRerender } from '@/lib/useReleaseRerender';
 import { fetchUserTierRank, fetchEpisodesTierRanks } from '@/lib/entitlements';
 import { useResumePlayback } from '@/lib/useResumePlayback';
 
@@ -25,6 +27,8 @@ interface Podcast {
   total_listeners: number | null;
   updated_at: string | null;
   access_tier?: { rank: number } | null;
+  status?: string | null;
+  scheduled_at?: string | null;
 }
 
 interface Episode {
@@ -39,6 +43,8 @@ interface Episode {
   published_at: string | null;
   episode_number: number | null;
   categories: string[] | null;
+  status?: string | null;
+  scheduled_at?: string | null;
 }
 
 export default function PodcastDetailPage({ params }: { params: { id: string } }) {
@@ -49,6 +55,7 @@ export default function PodcastDetailPage({ params }: { params: { id: string } }
   const [userTierRank, setUserTierRank] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  useReleaseRerender([podcast?.scheduled_at, ...episodes.map((e) => e.scheduled_at)]);
   
   // In-page audio player state
   const [currentEpisode, setCurrentEpisode] = useState<Episode | null>(null);
@@ -74,9 +81,9 @@ export default function PodcastDetailPage({ params }: { params: { id: string } }
       // Fetch episodes in chronological order (oldest first)
       const { data: eps } = await supabase
         .from('episodes')
-        .select('id, title_en, title_rw, description_en, description_rw, cover_image_url, audio_url, duration_seconds, published_at, episode_number, categories')
+        .select('id, title_en, title_rw, description_en, description_rw, cover_image_url, audio_url, duration_seconds, published_at, episode_number, categories, status, scheduled_at')
         .eq('podcast_id', (pod as any).id)
-        .eq('status', 'published')
+        .in('status', ['published', 'scheduled'])
         .order('published_at', { ascending: true });
 
       if (eps) {
@@ -331,7 +338,9 @@ export default function PodcastDetailPage({ params }: { params: { id: string } }
 
             {/* Podcast statistics */}
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm mb-5">
-              <ContentTierBadge
+              <AccessBadge
+                status={podcast.status}
+                scheduledAt={podcast.scheduled_at}
                 contentTierRank={podcast.access_tier?.rank ?? 0}
                 userTierRank={userTierRank}
                 language={language}
@@ -395,6 +404,10 @@ export default function PodcastDetailPage({ params }: { params: { id: string } }
                 const epTitle = (language === 'rw' ? ep.title_rw : ep.title_en) || ep.title_en || ep.title_rw || t('common.untitled', language);
                 const isCurrentEpisode = currentEpisode?.id === ep.id;
                 const episodeNum = ep.episode_number ?? idx + 1;
+                const epUpcoming = isUpcoming(ep.status, ep.scheduled_at);
+                const podUpcoming = isUpcoming(podcast.status, podcast.scheduled_at);
+                const epLocked = !isReleased(ep.status, ep.scheduled_at) || !isReleased(podcast.status, podcast.scheduled_at);
+                const canPlay = !!ep.audio_url && !epLocked;
 
                 return (
                   <div
@@ -420,10 +433,10 @@ export default function PodcastDetailPage({ params }: { params: { id: string } }
 
                     {/* Play button */}
                     <button
-                      onClick={() => playEpisode(ep)}
-                      disabled={!ep.audio_url}
+                      onClick={() => canPlay && playEpisode(ep)}
+                      disabled={!canPlay}
                       className={`relative w-12 h-12 rounded-full flex-shrink-0 flex items-center justify-center transition-all ${
-                        ep.audio_url 
+                        canPlay 
                           ? isCurrentEpisode && isPlaying
                             ? 'bg-primary text-black'
                             : 'bg-white/10 hover:bg-primary hover:text-black text-white'
@@ -447,7 +460,9 @@ export default function PodcastDetailPage({ params }: { params: { id: string } }
                         <span className="text-xs font-medium text-primary">
                           {t('podcasts.episodeNumber', language, { num: episodeNum })}
                         </span>
-                        <ContentTierBadge
+                        <AccessBadge
+                          status={epUpcoming ? ep.status : podUpcoming ? podcast.status : 'published'}
+                          scheduledAt={epUpcoming ? ep.scheduled_at : podUpcoming ? podcast.scheduled_at : null}
                           contentTierRank={episodeTierRanks[ep.id] ?? 0}
                           userTierRank={userTierRank}
                           language={language}

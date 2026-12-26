@@ -9,7 +9,9 @@ import { useLanguage } from '../../../contexts/LanguageContext';
 import { t } from '../../../lib/i18n';
 import FavoriteButton from '@/components/FavoriteButton';
 import ShareButton from '@/components/ShareButton';
-import ContentTierBadge from '@/components/ContentTierBadge';
+import AccessBadge from '@/components/AccessBadge';
+import { isReleased, isUpcoming } from '@/lib/release';
+import { useReleaseRerender } from '@/lib/useReleaseRerender';
 import { fetchUserTierRank, fetchEpisodeTierRank } from '@/lib/entitlements';
 import { useResumePlayback } from '@/lib/useResumePlayback';
 
@@ -111,14 +113,18 @@ interface Episode {
   description_en?: string | null;
   description_rw?: string | null;
   cover_image_url: string | null;
-  audio_url: string | null;
+  audio_url?: string | null;
   duration_seconds: number | null;
   published_at: string | null;
   podcast_id?: string | null;
   categories?: string[] | null;
+  status?: string | null;
+  scheduled_at?: string | null;
   podcasts?: {
     title_en: string | null;
     title_rw: string | null;
+    status?: string | null;
+    scheduled_at?: string | null;
   };
 }
 
@@ -140,9 +146,10 @@ export default function EpisodeDetailPage({ params }: Props) {
   const sessionIdRef = useRef<string>('');
   const isOnlineRef = useRef<boolean>(true);
   const { onLoadedMetadata: onLoadedMetadataResume } = useResumePlayback(params.id);
+  useReleaseRerender([episode?.scheduled_at, episode?.podcasts?.scheduled_at]);
 
   useEffect(() => {
-    const cacheKey = `episode_${params.id}_v1`;
+    const cacheKey = `episode_${params.id}_v2`;
     const cached = getCache<Episode>(cacheKey);
     if (cached) {
       setEpisode(cached);
@@ -164,10 +171,13 @@ export default function EpisodeDetailPage({ params }: Props) {
           published_at,
           podcast_id,
           categories,
-          podcasts!inner(title_en, title_rw)
+          status,
+          scheduled_at,
+          podcasts!inner(title_en, title_rw, status, scheduled_at)
         `)
         .eq('id', params.id)
         .eq('is_active', true)
+        .in('status', ['published', 'scheduled'])
         .single();
 
       if (fetchError || !data) {
@@ -182,7 +192,7 @@ export default function EpisodeDetailPage({ params }: Props) {
         podcasts: Array.isArray(rawData.podcasts) && rawData.podcasts.length > 0 ? rawData.podcasts[0] : rawData.podcasts,
       };
       setEpisode(ep);
-      setCache(cacheKey, ep, 5 * 60 * 1000);
+      setCache(cacheKey, { ...ep, audio_url: null }, 5 * 60 * 1000);
       setLoading(false);
 
       fetchUserTierRank().then(setUserTierRank).catch(() => {});
@@ -192,8 +202,9 @@ export default function EpisodeDetailPage({ params }: Props) {
       if (ep.categories && ep.categories.length > 0) {
         const { data: related } = await supabase
           .from('episodes')
-          .select('id, title_en, title_rw, cover_image_url, audio_url, duration_seconds, published_at, categories')
+          .select('id, title_en, title_rw, cover_image_url, duration_seconds, published_at, categories, status, scheduled_at')
           .eq('is_active', true)
+          .in('status', ['published', 'scheduled'])
           .neq('id', params.id)
           .limit(4);
 
@@ -423,6 +434,9 @@ export default function EpisodeDetailPage({ params }: Props) {
   const title = (language === 'rw' ? episode.title_rw : episode.title_en) || episode.title_en || episode.title_rw || t('episodes.untitled', language);
   const description = (language === 'rw' ? episode.description_rw : episode.description_en) || episode.description_en || episode.description_rw || '';
   const podcastTitle = episode.podcasts ? ((language === 'rw' ? episode.podcasts.title_rw : episode.podcasts.title_en) || episode.podcasts.title_en || episode.podcasts.title_rw) : null;
+  const epUpcoming = isUpcoming(episode.status, episode.scheduled_at);
+  const podUpcoming = isUpcoming(episode.podcasts?.status, episode.podcasts?.scheduled_at);
+  const epLocked = !isReleased(episode.status, episode.scheduled_at) || !isReleased(episode.podcasts?.status ?? 'published', episode.podcasts?.scheduled_at);
   const shareUrl = typeof window !== 'undefined' ? window.location.href : '';
 
   return (
@@ -463,7 +477,13 @@ export default function EpisodeDetailPage({ params }: Props) {
             <h1 className="text-3xl md:text-4xl font-bold mb-3">{title}</h1>
             
             <div className="flex items-center gap-4 text-sm text-muted mb-6">
-              <ContentTierBadge contentTierRank={contentTierRank} userTierRank={userTierRank} language={language} />
+              <AccessBadge
+                status={epUpcoming ? episode.status : podUpcoming ? episode.podcasts?.status : 'published'}
+                scheduledAt={epUpcoming ? episode.scheduled_at : podUpcoming ? episode.podcasts?.scheduled_at : null}
+                contentTierRank={contentTierRank}
+                userTierRank={userTierRank}
+                language={language}
+              />
               {episode.duration_seconds && <span>{formatDuration(episode.duration_seconds)}</span>}
               {episode.published_at && <span>•</span>}
               {episode.published_at && <span>{new Date(episode.published_at).toLocaleDateString()}</span>}
@@ -476,7 +496,7 @@ export default function EpisodeDetailPage({ params }: Props) {
             )}
 
             <div className="flex flex-wrap gap-3">
-              <button onClick={handleListenNow} className="flex items-center gap-2 px-6 py-3 rounded-lg bg-primary text-black font-semibold hover:opacity-90 transition">
+              <button onClick={() => !epLocked && handleListenNow()} disabled={epLocked} className={`flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition ${epLocked ? 'bg-white/10 text-muted cursor-not-allowed' : 'bg-primary text-black hover:opacity-90'}`}>
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                 {t('episodes.listenNow', language)}
               </button>

@@ -1,6 +1,19 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { isReleased } from '@/lib/release';
+
+
+// Never expose audio URLs for unreleased (scheduled/draft) episodes
+function sanitizeProgressItems<T extends { episodes?: any }>(items: T[]): T[] {
+  return items.map((item) => {
+    const ep = (item as any)?.episodes;
+    if (ep && !isReleased(ep.status, ep.scheduled_at)) {
+      return { ...item, episodes: { ...ep, audio_url: null } };
+    }
+    return item;
+  });
+}
 
 export async function GET(request: NextRequest) {
   try {
@@ -49,7 +62,7 @@ export async function GET(request: NextRequest) {
         .from('listening_progress')
         .select(`
           episode_id, podcast_id, position_seconds, duration_seconds, completed, last_listened_at,
-          episodes(id, title_en, title_rw, cover_image_url, duration_seconds, audio_url, status),
+          episodes(id, title_en, title_rw, cover_image_url, duration_seconds, audio_url, status, scheduled_at),
           podcasts(id, title_en, title_rw, cover_image_url)
         `)
         .eq('user_id', userId)
@@ -62,7 +75,7 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: error.message }, { status: 500 });
       }
 
-      return NextResponse.json({ items: data || [] });
+      return NextResponse.json({ items: sanitizeProgressItems(data || []) });
     }
 
     if (type === 'recent') {
@@ -70,7 +83,7 @@ export async function GET(request: NextRequest) {
         .from('listening_progress')
         .select(`
           episode_id, podcast_id, position_seconds, duration_seconds, completed, last_listened_at,
-          episodes(id, title_en, title_rw, cover_image_url, duration_seconds, audio_url, status),
+          episodes(id, title_en, title_rw, cover_image_url, duration_seconds, audio_url, status, scheduled_at),
           podcasts(id, title_en, title_rw, cover_image_url)
         `)
         .eq('user_id', userId)
@@ -81,14 +94,14 @@ export async function GET(request: NextRequest) {
         return NextResponse.json({ error: error.message }, { status: 500 });
       }
 
-      return NextResponse.json({ items: data || [] });
+      return NextResponse.json({ items: sanitizeProgressItems(data || []) });
     }
 
     const { data, error } = await supabase
       .from('listening_progress')
       .select(`
         episode_id, podcast_id, position_seconds, duration_seconds, completed, last_listened_at,
-        episodes(id, title_en, title_rw, cover_image_url, duration_seconds, audio_url, status),
+        episodes(id, title_en, title_rw, cover_image_url, duration_seconds, audio_url, status, scheduled_at),
         podcasts(id, title_en, title_rw, cover_image_url)
       `)
       .eq('user_id', userId)
@@ -99,7 +112,7 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ items: data || [] });
+    return NextResponse.json({ items: sanitizeProgressItems(data || []) });
   } catch (e: any) {
     return NextResponse.json({ error: e?.message || 'Unexpected error' }, { status: 500 });
   }

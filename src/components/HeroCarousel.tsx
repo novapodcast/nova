@@ -3,7 +3,7 @@ import { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import AudioWaveform from './AudioWaveform';
-import ContentTierBadge from './ContentTierBadge';
+import AccessBadge from './AccessBadge';
 
 // Hero slides are real uploaded podcast records (featured public podcasts).
 // CarouselSlide/defaultSlides remain only as the empty-state fallback when
@@ -19,6 +19,8 @@ export interface HeroPodcast {
   total_episodes?: number | null;
   updated_at?: string | null;
   access_tier?: { rank: number } | null;
+  status?: string | null;
+  scheduled_at?: string | null;
 }
 
 export interface CarouselSlide {
@@ -186,7 +188,9 @@ export default function HeroCarousel({
               {/* Podcast info */}
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2 mb-3">
-                  <ContentTierBadge
+                  <AccessBadge
+                    status={currentPodcast.status}
+                    scheduledAt={currentPodcast.scheduled_at}
                     contentTierRank={currentPodcast.access_tier?.rank ?? 0}
                     userTierRank={userTierRank}
                     language={language === 'rw' ? 'rw' : 'en'}

@@ -1,6 +1,11 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { isReleased } from '@/lib/release';
+
+// Authorization responses must never be cached — release state and entitlements
+// are evaluated against current server time on every request.
+export const dynamic = 'force-dynamic';
 
 export async function GET(
   request: NextRequest,
@@ -46,8 +51,8 @@ export async function GET(
     const { data: episode, error: epError } = await adminClient
       .from('episodes')
       .select(`
-        id, audio_url, status, podcast_id, access_tier_id,
-        podcast:podcasts(id, access_tier_id)
+        id, audio_url, status, scheduled_at, podcast_id, access_tier_id,
+        podcast:podcasts(id, access_tier_id, status, scheduled_at)
       `)
       .eq('id', params.id)
       .single();
@@ -56,8 +61,15 @@ export async function GET(
       return NextResponse.json({ error: 'Episode not found' }, { status: 404 });
     }
 
-    // Check publishing status - only published episodes can be played
-    if (episode.status !== 'published') {
+    // Release check (server time): 'published' is released; 'scheduled' is released
+    // once scheduled_at <= now; drafts/archived/undated-scheduled stay locked.
+    if (!isReleased(episode.status, (episode as any).scheduled_at)) {
+      return NextResponse.json({ error: 'Episode not available' }, { status: 403 });
+    }
+
+    // Parent podcast must also be released — a published episode can never be played while its podcast is still scheduled, draft or archived.
+    const parent = Array.isArray((episode as any).podcast) ? (episode as any).podcast[0] : (episode as any).podcast;
+    if (parent && !isReleased(parent.status, parent.scheduled_at)) {
       return NextResponse.json({ error: 'Episode not available' }, { status: 403 });
     }
 

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { isReleased } from '@/lib/release';
 
 export async function GET(request: NextRequest) {
   try {
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
       .from('favorites')
       .select(`
         episode_id, favorited_at,
-        episodes(id, title_en, title_rw, description_en, description_rw, cover_image_url, duration_seconds, audio_url, status, podcast_id,
+        episodes(id, title_en, title_rw, description_en, description_rw, cover_image_url, duration_seconds, audio_url, status, scheduled_at, podcast_id,
           podcasts(id, title_en, title_rw, cover_image_url)
         )
       `)
@@ -40,7 +41,16 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    return NextResponse.json({ favorites: data || [] });
+    // Never expose audio URLs for unreleased (scheduled/draft) episodes
+    const sanitized = (data || []).map((fav: any) => {
+      const ep = fav?.episodes;
+      if (ep && !isReleased(ep.status, ep.scheduled_at)) {
+        return { ...fav, episodes: { ...ep, audio_url: null } };
+      }
+      return fav;
+    });
+
+    return NextResponse.json({ favorites: sanitized });
   } catch (e: any) {
     return NextResponse.json({ error: e?.message || 'Unexpected error' }, { status: 500 });
   }

@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: { params: { id: string } }): 
       .from('episodes')
       .select('id, slug, title_en, title_rw, description_en, meta_title_en, meta_description_en, og_image_url, cover_image_url')
       .eq(isUuid ? 'id' : 'slug', idOrSlug)
-      .eq('status', 'published')
+      .in('status', ['published', 'scheduled'])
       .maybeSingle();
     if (!data) return { title: 'Episode' };
 

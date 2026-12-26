@@ -51,6 +51,16 @@ type Category = {
   sort_order: number;
 };
 
+
+// datetime-local inputs expect local time, not UTC — converting via toISOString()
+// would shift the displayed time by the timezone offset and silently re-save a wrong date.
+function toLocalDatetimeInput(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 export default function AdminContentPage() {
   const { language } = useLanguage();
   const { loading: guardLoading, authorized } = useAdminGuard();
@@ -728,8 +738,8 @@ export default function AdminContentPage() {
                   <label className="block text-sm font-medium mb-1">Scheduled At</label>
                   <input
                     type="datetime-local"
-                    value={formData.scheduled_at ? new Date(formData.scheduled_at).toISOString().slice(0,16) : ''}
-                    onChange={(e) => setFormData({ ...formData, scheduled_at: new Date(e.target.value).toISOString() })}
+                    value={formData.scheduled_at ? toLocalDatetimeInput(formData.scheduled_at) : ''}
+                    onChange={(e) => setFormData({ ...formData, scheduled_at: e.target.value ? new Date(e.target.value).toISOString() : '' })}
                     className="w-full px-3 py-2 bg-black/20 border border-white/10 rounded-lg"
                   />
                 </div>

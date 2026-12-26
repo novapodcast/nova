@@ -15,6 +15,16 @@ const LANGUAGE_CONFIGS = [
 
 type LanguageCode = (typeof LANGUAGE_CONFIGS)[number]['code'];
 
+
+// datetime-local inputs expect local time, not UTC — converting via toISOString()
+// would shift the displayed time by the timezone offset and silently re-save a wrong date.
+function toLocalDatetimeInput(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 type PodcastFormState = {
   title_en: string;
   title_rw: string;
@@ -27,6 +37,7 @@ type PodcastFormState = {
   access_tier_id: string;
   slug: string;
   status: 'draft' | 'scheduled' | 'published' | 'archived';
+  scheduled_at: string;
 };
 
 const INITIAL_FORM_STATE: PodcastFormState = {
@@ -41,6 +52,7 @@ const INITIAL_FORM_STATE: PodcastFormState = {
   access_tier_id: '',
   slug: '',
   status: 'published',
+  scheduled_at: '',
 };
 
 type Podcast = {
@@ -219,6 +231,7 @@ export default function AdminPodcastsPage() {
       access_tier_id: p.access_tier_id || '',
       slug: p.slug || '',
       status: (p.status as 'draft' | 'scheduled' | 'published' | 'archived') || 'published',
+      scheduled_at: (p as any).scheduled_at || '',
     });
     const preferred = language === 'rw' ? 'rw' : 'en';
     const preferredTitle = p[`title_${preferred}` as const];
@@ -300,6 +313,7 @@ export default function AdminPodcastsPage() {
         access_tier_id: formData.access_tier_id || null,
         slug: formData.slug || null,
         status: formData.status,
+        scheduled_at: (formData.status === 'scheduled' && formData.scheduled_at) ? formData.scheduled_at : null,
       };
 
       const res = await fetch('/api/admin/podcasts/save', {
@@ -572,6 +586,18 @@ export default function AdminPodcastsPage() {
                   <option value="archived">Archived</option>
                 </select>
               </div>
+              {formData.status === 'scheduled' && (
+                <div>
+                  <label className="block text-sm font-medium mb-1">Scheduled At</label>
+                  <input
+                    type="datetime-local"
+                    value={formData.scheduled_at ? toLocalDatetimeInput(formData.scheduled_at) : ''}
+                    onChange={(e) => setFormData({ ...formData, scheduled_at: e.target.value ? new Date(e.target.value).toISOString() : '' })}
+                    className="w-full px-3 py-2 bg-black/20 border border-white/10 rounded-lg"
+                  />
+                  <p className="text-xs text-muted mt-1">Visible but locked until this time, then released automatically.</p>
+                </div>
+              )}
               <div>
                 <label className="block text-sm font-medium mb-1">URL Slug</label>
                 <input

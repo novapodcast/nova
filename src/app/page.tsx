@@ -8,7 +8,7 @@ import { t } from '../lib/i18n';
 import NewsletterSignup from '../components/NewsletterSignup';
 import HeroCarousel from '../components/HeroCarousel';
 import PlayOverlay from '@/components/PlayOverlay';
-import ContentTierBadge from '@/components/ContentTierBadge';
+import AccessBadge from '@/components/AccessBadge';
 import { fetchFeaturedPublicPodcasts, PODCAST_CARD_COLUMNS } from '@/lib/data/podcasts';
 import { fetchUserTierRank } from '@/lib/entitlements';
 import { supabase } from '@/lib/supabaseClient';
@@ -25,6 +25,8 @@ interface Podcast {
   total_listeners: number | null;
   updated_at?: string | null;
   access_tier?: { rank: number } | null;
+  status?: string | null;
+  scheduled_at?: string | null;
 }
 
 interface ContinueListeningItem {
@@ -221,7 +223,9 @@ export default function HomePage() {
                     <p className="text-sm text-muted/90 line-clamp-1">{podcast.speaker_name}</p>
                   )}
                   <div className="flex items-center gap-3 text-xs text-muted pt-1">
-                    <ContentTierBadge
+                    <AccessBadge
+                      status={podcast.status}
+                      scheduledAt={podcast.scheduled_at}
                       contentTierRank={podcast.access_tier?.rank ?? 0}
                       userTierRank={userTierRank}
                       language={language}

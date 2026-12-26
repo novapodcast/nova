@@ -6,7 +6,7 @@ import { fetchAllPublicPodcasts, PODCAST_CARD_COLUMNS } from '@/lib/data/podcast
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useSearchParams } from 'next/navigation';
 import PlayOverlay from '@/components/PlayOverlay';
-import ContentTierBadge from '@/components/ContentTierBadge';
+import AccessBadge from '@/components/AccessBadge';
 import { fetchUserTierRank } from '@/lib/entitlements';
 import { supabase } from '@/lib/supabaseClient';
 
@@ -21,6 +21,8 @@ interface Podcast {
   total_episodes: number | null;
   total_listeners: number | null;
   access_tier?: { rank: number } | null;
+  status?: string | null;
+  scheduled_at?: string | null;
 }
 
 export default function PodcastsPage() {
@@ -230,7 +232,9 @@ export default function PodcastsPage() {
                     </p>
                   )}
                   <div className="flex items-center gap-3 text-xs text-muted pt-1">
-                    <ContentTierBadge
+                    <AccessBadge
+                      status={podcast.status}
+                      scheduledAt={podcast.scheduled_at}
                       contentTierRank={podcast.access_tier?.rank ?? 0}
                       userTierRank={userTierRank}
                       language={language}
