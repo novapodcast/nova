@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { ReactNode, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { LanguageProvider, useLanguage } from '../contexts/LanguageContext';
 import { t } from '../lib/i18n';
@@ -39,6 +40,26 @@ function Header() {
       listener.subscription.unsubscribe();
     };
   }, []);
+
+  // Close on Escape and lock body scroll while the mobile menu is open.
+  // The menu is portalled to document.body because the header's backdrop-blur
+  // would otherwise make it the containing block for `fixed` descendants.
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [mobileOpen]);
 
   const handleSignOut = async () => {
     try {
@@ -91,13 +112,13 @@ function Header() {
           )}
         </nav>
       </div>
-      {mobileOpen && (
+      {mobileOpen && typeof document !== 'undefined' && createPortal(
         <>
           <div
             className="fixed inset-0 bg-black/50 backdrop-blur-sm z-[60]"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="fixed right-0 top-0 h-full w-72 bg-[var(--surface)] border-l border-white/10 z-[61] p-6 flex flex-col animate-slide-in-right">
+          <aside className="fixed right-0 top-0 h-full w-72 max-w-[85vw] bg-[var(--surface)] border-l border-white/10 z-[61] p-6 flex flex-col animate-slide-in-right">
             <div className="flex items-center justify-between mb-6">
               <span className="text-lg font-semibold text-white">Menu</span>
               <button
@@ -159,7 +180,8 @@ function Header() {
               )}
             </nav>
           </aside>
-        </>
+        </>,
+        document.body
       )}
     </header>
   );
@@ -179,7 +201,7 @@ function Footer() {
             </div>
             <p className="text-sm text-muted max-w-sm leading-relaxed">The 1000 Free Solutions</p>
           </div>
-          <div className="md:col-span-2 grid grid-cols-2 gap-6">
+          <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
               <div className="text-xs font-semibold uppercase tracking-wider text-white/80 mb-3">{language === 'rw' ? 'Ibyerekeye' : 'Explore'}</div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted">
